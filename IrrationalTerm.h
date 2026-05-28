@@ -19,6 +19,7 @@ class IraSingleTerm{
     friend std::ostream& operator<<(std::ostream& output,const IraSingleTerm& IST);
     friend IraSingleTerm operator*(const IraSingleTerm& timesA,const IraSingleTerm& timesB);
     friend bool operator|(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
+    friend bool IraPartCmp(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
     IraSingleTerm(const FracNum& COE,const FracNum& BASE,const FracNum& POW)
     :Coef(COE),Base(BASE),Power(POW){
         if(COE==0){
@@ -104,10 +105,22 @@ class IraSingleTerm{
     private:
     FracNum Coef,Base,Power;
 };
+inline bool IraPartCmp(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2){
+    if(Obj1.Base!=Obj2.Base)
+        return Obj1.Base<Obj2.Base;
+    return Obj1.Power<Obj2.Power;
+}
 inline std::ostream& operator<<(std::ostream& output,const IraSingleTerm& IST){
     if(!IST.hasIraPart()) return output<<IST.Coef;
-    if(IST.Coef==1) return output<<"\\sqrt["<<1/IST.Power<<"]{"<<IST.Base<<'}';
-    if(IST.Coef==-1) return output<<"-\\sqrt["<<1/IST.Power<<"]{"<<IST.Base<<'}';
+    if(IST.Coef==1){
+        if(IST.Power==FracNum(1,2)) return output<<"\\sqrt{"<<IST.Base<<'}';
+        return output<<"\\sqrt["<<1/IST.Power<<"]{"<<IST.Base<<'}';
+    }
+    if(IST.Coef==-1){
+        if(IST.Power==FracNum(1,2)) return output<<"-\\sqrt{"<<IST.Base<<'}';
+        return output<<"-\\sqrt["<<1/IST.Power<<"]{"<<IST.Base<<'}';
+    } 
+    if(IST.Power==FracNum(1,2)) return output<<IST.Coef<<"\\sqrt{"<<IST.Base<<'}';
     return output<<IST.Coef<<"\\sqrt["<<1/IST.Power<<"]{"<<IST.Base<<'}';
 }
 inline bool operator|(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2){

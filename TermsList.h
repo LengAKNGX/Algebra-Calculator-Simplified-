@@ -2,6 +2,7 @@
 #include "IrrationalTerm.h"
 #include<sstream>
 #include<string>
+#include<algorithm>
 
 class Termlist;
 
@@ -26,6 +27,14 @@ class Termlist{
     friend Termlist operator*(const Termlist& timesA,const Termlist& timesB);
     friend std::ostream& operator<<(std::ostream& output,const Termlist& Obj);
     public:
+    void SortIraPArt(){
+        for(TermNode* i=startPtr;i!=nullptr;i=i->Next){
+            for(TermNode* j=i->Next;j!=nullptr;j=j->Next){
+                if(IraPartCmp(j->Term,i->Term))
+                    std::swap(i->Term,j->Term);
+            }
+        }
+    }
     bool isZero()const{
         return termNum==1 && (startPtr->Term.isZero());
     }
@@ -48,6 +57,7 @@ class Termlist{
             CopyPtr=CopyPtr->Next;
         }
         tempPtr->Next =nullptr;
+        SortIraPArt();
     }
     Termlist(const IraSingleTerm& SingleTerm){
         startPtr=new TermNode(SingleTerm);
@@ -94,6 +104,7 @@ class Termlist{
         }
         (*this)[termNum-1].Next=new TermNode(plus);
         termNum++;
+        SortIraPArt();
     }
     void minusTerm(const IraSingleTerm& minus){
         for(long long i=0;i<termNum;i++){
@@ -115,6 +126,7 @@ class Termlist{
         }
         (*this)[termNum-1].Next=new TermNode(minus.Opposite());
         termNum++;
+        SortIraPArt();
     }
     void timesTerm(const IraSingleTerm& times){
         if(times.isZero()){
@@ -123,6 +135,7 @@ class Termlist{
         }
         for(long long i=0;i<termNum;i++)
             (*this)[i].Term=(*this)[i].Term*times;
+        SortIraPArt();
     }
     void clear(){
         termNum=0;
@@ -155,6 +168,12 @@ class Termlist{
         }
         cur->Next=nullptr;
         return *this;
+    }
+    double DoubleStyle(){
+        double ans=0;
+        for(long long i=0;i<termNum;i++)
+            ans+=(*this)[i].Term.DoubleStyle();
+        return ans;
     }
     private:
     TermNode* startPtr;
