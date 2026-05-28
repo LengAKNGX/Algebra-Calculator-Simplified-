@@ -5,6 +5,7 @@
 #include<algorithm>
 
 class Termlist;
+class FracTermsList;
 
 class TermNode{
     friend class Termlist;
@@ -25,6 +26,7 @@ class Termlist{
     friend Termlist operator+(const Termlist& plusA,const Termlist& plusB);
     friend Termlist operator-(const Termlist& plusA,const Termlist& plusB);
     friend Termlist operator*(const Termlist& timesA,const Termlist& timesB);
+    friend FracTermsList operator/(const Termlist& timesA,const Termlist& timesB);
     friend std::ostream& operator<<(std::ostream& output,const Termlist& Obj);
     public:
     void SortIraPArt(){
@@ -169,10 +171,11 @@ class Termlist{
         cur->Next=nullptr;
         return *this;
     }
-    double DoubleStyle(){
+    double DoubleStyle()const{
         double ans=0;
+        Termlist tempList=(*this);
         for(long long i=0;i<termNum;i++)
-            ans+=(*this)[i].Term.DoubleStyle();
+            ans+=tempList[i].Term.DoubleStyle();
         return ans;
     }
     private:

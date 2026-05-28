@@ -18,6 +18,7 @@ class IraSingleTerm{
     public:
     friend std::ostream& operator<<(std::ostream& output,const IraSingleTerm& IST);
     friend IraSingleTerm operator*(const IraSingleTerm& timesA,const IraSingleTerm& timesB);
+    friend IraSingleTerm operator/(const IraSingleTerm& timesA,const IraSingleTerm& timesB);
     friend bool operator|(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
     friend bool IraPartCmp(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
     IraSingleTerm(const FracNum& COE,const FracNum& BASE,const FracNum& POW)
@@ -142,4 +143,10 @@ inline IraSingleTerm operator*(const IraSingleTerm& timesA,const IraSingleTerm& 
     FracNum newBase=fracPow(timesA.Base,timesA.Power.getAbove()*(tempLCM/timesA.Power.getDown()))
                    *fracPow(timesB.Base,timesB.Power.getAbove()*(tempLCM/timesB.Power.getDown()));
     return IraSingleTerm(newCoef,newBase,FracNum(1,tempLCM));
+}
+inline IraSingleTerm operator/(const IraSingleTerm& timesA,const IraSingleTerm& timesB){
+    if(timesB.isZero())
+        throw std::runtime_error("divided by zero");
+    IraSingleTerm newTimes(FracNum(1)/timesB.Coef,timesB.Base,FracNum(0)-timesB.Power);
+    return timesA*newTimes;
 }
