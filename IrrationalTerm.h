@@ -98,6 +98,9 @@ class IraSingleTerm{
         Ans.Coef=0-Ans.Coef;
         return Ans;
     }
+    double DoubleStyle() const{
+        return Coef.DoubleStyle() * std::pow(Base.DoubleStyle(), Power.DoubleStyle());
+    }
     private:
     FracNum Coef,Base,Power;
 };
