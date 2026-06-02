@@ -10,6 +10,7 @@ class FracNum{
     friend class IraSingleTerm;
     friend FracNum operator+(const FracNum &PlusA,const FracNum &PlusB);
     friend FracNum operator-(const FracNum &PlusA,const FracNum &PlusB);
+    friend FracNum operator-(const FracNum &Obj);
     friend FracNum operator*(const FracNum &PlusA,const FracNum &PlusB);
     friend FracNum operator/(const FracNum &PlusA,const FracNum &PlusB);
     friend bool operator==(const FracNum &PlusA,const FracNum &PlusB);
@@ -26,6 +27,9 @@ class FracNum{
     }
     bool isZero()const{
         return !above;
+    }
+    bool isOne()const{
+        return sign==1 && above==1 && down==1;
     }
     bool isInt()const{
         return (down==1);
@@ -49,6 +53,7 @@ class FracNum{
     }
     long long getDown()const{return down;}
     long long getAbove()const{return above;}
+    long long getSignedAbove()const{return sign*above;}
     private:
     long long above,down;
     int sign;
@@ -112,4 +117,7 @@ inline std::ostream& operator<<(std::ostream& output,const FracNum &OutFrac){
 }
 inline double getDoubleStyle(const FracNum &Obj){
     return (double)Obj.above/(double)Obj.down * Obj.sign;
+}
+inline FracNum operator-(const FracNum &Obj){
+    return FracNum(-Obj.sign*Obj.above,Obj.down);
 }

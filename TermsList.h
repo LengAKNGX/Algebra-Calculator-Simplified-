@@ -9,9 +9,14 @@ class FracTermsList;
 
 class TermNode{
     friend class Termlist;
+    friend class FracTermsList;
     friend Termlist operator+(const Termlist& plusA,const Termlist& plusB);
     friend Termlist operator-(const Termlist& plusA,const Termlist& plusB);
+    friend Termlist operator-(const Termlist& Obj);
     friend Termlist operator*(const Termlist& timesA,const Termlist& timesB);
+    friend Termlist operator/(const Termlist& timesA,const IraSingleTerm& timesB);
+    friend bool operator==(const Termlist& Obj1,const Termlist& Obj2);
+    friend bool operator!=(const Termlist& Obj1,const Termlist& Obj2);
     friend std::ostream& operator<<(std::ostream& output,const Termlist& Obj);
     public:
     TermNode(const IraSingleTerm& Obj):Term(Obj){
@@ -23,10 +28,15 @@ class TermNode{
 };
 
 class Termlist{
+    friend class FracTermsList;
     friend Termlist operator+(const Termlist& plusA,const Termlist& plusB);
     friend Termlist operator-(const Termlist& plusA,const Termlist& plusB);
+    friend Termlist operator-(const Termlist& Obj);
     friend Termlist operator*(const Termlist& timesA,const Termlist& timesB);
     friend FracTermsList operator/(const Termlist& timesA,const Termlist& timesB);
+    friend Termlist operator/(const Termlist& timesA,const IraSingleTerm& timesB);
+    friend bool operator==(const Termlist& Obj1,const Termlist& Obj2);
+    friend bool operator!=(const Termlist& Obj1,const Termlist& Obj2);
     friend std::ostream& operator<<(std::ostream& output,const Termlist& Obj);
     public:
     void SortIraPArt(){
@@ -39,6 +49,9 @@ class Termlist{
     }
     bool isZero()const{
         return termNum==1 && (startPtr->Term.isZero());
+    }
+    bool isOne()const{
+        return termNum==1 && startPtr->Term.isOne();
     }
     Termlist(){
         startPtr=new TermNode((IraSingleTerm)0);
@@ -65,7 +78,18 @@ class Termlist{
         startPtr=new TermNode(SingleTerm);
         termNum=1;
     }
+    Termlist(long long Obj):Termlist(IraSingleTerm(FracNum(Obj))){}
+    Termlist(FracNum Obj):Termlist(IraSingleTerm(Obj)){}
     TermNode& operator[](long long index){
+        if(index>=termNum || index<0)
+            throw std::runtime_error("index overflow");
+        TermNode *TempPtr=startPtr;
+        for(long long i=0;i<index;i++){
+            TempPtr=TempPtr->Next;
+        }
+        return *TempPtr;
+    }
+    const TermNode& operator[](long long index)const{
         if(index>=termNum || index<0)
             throw std::runtime_error("index overflow");
         TermNode *TempPtr=startPtr;
@@ -171,6 +195,43 @@ class Termlist{
         cur->Next=nullptr;
         return *this;
     }
+    bool is_Ration_Sqrt()const{
+        return (termNum==2 && !(*this)[0].Term.hasIraPart() && (*this)[1].Term.isSqrt());
+    }
+    FracNum Ration_Sqrt_Down()const{
+        if(!is_Ration_Sqrt()) return 1;
+        FracNum A=(*this)[0].Term.Coef;
+        FracNum B=(*this)[1].Term.Coef;
+        FracNum C=(*this)[1].Term.Base;
+        return A*A-B*B*C;
+    }
+    Termlist Ration_Sqrt_Above_Coef()const{
+        if(!is_Ration_Sqrt()) return 1;
+        FracNum A=(*this)[0].Term.Coef;
+        FracNum B=(*this)[1].Term.Coef;
+        FracNum C=(*this)[1].Term.Base;
+        return Termlist(A)+Termlist(IraSingleTerm(FracNum(0)-B,C,FracNum(1,2)));
+    }
+    FracNum CommonRationalCoef()const{
+        long long gcdAbove=0;
+        long long lcmDown=1;
+        for(long long i=0;i<termNum;i++){
+            const FracNum& coef=(*this)[i].Term.Coef;
+            if(coef.isZero())
+                continue;
+            gcdAbove=std::gcd(gcdAbove,std::llabs(coef.getSignedAbove()));
+            lcmDown=std::lcm(lcmDown,coef.getDown());
+        }
+        if(gcdAbove==0)
+            return 0;
+        return FracNum(gcdAbove,lcmDown);
+    }
+    void DivideCoef(const FracNum& coef){
+        if(coef.isZero())
+            throw std::runtime_error("divide by zero");
+        for(long long i=0;i<termNum;i++)
+            (*this)[i].Term.Coef=(*this)[i].Term.Coef/coef;
+    }
     double DoubleStyle()const{
         double ans=0;
         Termlist tempList=(*this);
@@ -198,6 +259,12 @@ inline Termlist operator-(const Termlist& minusA,const Termlist& minusB){
     }
     return Ans;
 }
+inline Termlist operator-(const Termlist& Obj){
+    Termlist Ans=Obj;
+    for(long long i=0;i<Ans.termNum;i++)
+        Ans[i].Term=-Ans[i].Term;
+    return Ans;
+}
 inline Termlist operator*(const Termlist& timesA,const Termlist& timesB){
     Termlist Ans=Termlist((IraSingleTerm)0);
     Termlist TimesB_Copy=timesB;
@@ -218,4 +285,27 @@ inline std::ostream& operator<<(std::ostream& output,const Termlist& Obj){
     }
     std::string outFinal=oss.str();
     return output<<outFinal;
+}
+inline Termlist operator/(const Termlist& timesA,const IraSingleTerm& timesB){
+    if(timesB.isZero())
+        throw std::runtime_error("divided by zero");
+    Termlist Ans=timesA;
+    for(long long i=0;i<Ans.termNum;i++)
+        Ans[i].Term=Ans[i].Term/timesB;
+    Ans.SortIraPArt();
+    return Ans;
+}
+inline bool operator==(const Termlist& Obj1,const Termlist& Obj2){
+    Termlist A=Obj1;
+    Termlist B=Obj2;
+    if(A.termNum!=B.termNum)
+        return false;
+    for(long long i=0;i<A.termNum;i++){
+        if(A[i].Term!=B[i].Term)
+            return false;
+    }
+    return true;
+}
+inline bool operator!=(const Termlist& Obj1,const Termlist& Obj2){
+    return !(Obj1==Obj2);
 }

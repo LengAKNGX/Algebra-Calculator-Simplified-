@@ -15,12 +15,15 @@ inline long long QuickPow(long long base,long long power){
 
 class IraSingleTerm{
     friend class Termlist;
-    public:
     friend std::ostream& operator<<(std::ostream& output,const IraSingleTerm& IST);
+    friend bool operator==(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
+    friend bool operator!=(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
+    friend IraSingleTerm operator-(const IraSingleTerm& Obj);
     friend IraSingleTerm operator*(const IraSingleTerm& timesA,const IraSingleTerm& timesB);
     friend IraSingleTerm operator/(const IraSingleTerm& timesA,const IraSingleTerm& timesB);
     friend bool operator|(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
     friend bool IraPartCmp(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2);
+    public:
     IraSingleTerm(const FracNum& COE,const FracNum& BASE,const FracNum& POW)
     :Coef(COE),Base(BASE),Power(POW){
         if(COE==0){
@@ -79,17 +82,25 @@ class IraSingleTerm{
     }
     IraSingleTerm(const FracNum& Obj)
         :Coef(Obj),Base(1),Power(1){}
+    IraSingleTerm(const long long& Obj)
+        :Coef(Obj),Base(1),Power(1){}
     bool hasIraPart()const{
         return !(Base==1 && Power==1);
     }
     bool isZero()const{
         return Coef==0;
     }
+    bool isOne()const{
+        return Coef.isOne() && !hasIraPart();
+    }
     bool isNegative()const{
         return Coef<0;
     }
     bool isPositive()const{
         return Coef>0;
+    }
+    bool isSqrt()const{
+        return (Power==FracNum(1,2));
     }
     void setZero(){
         Coef=0;
@@ -110,6 +121,15 @@ inline bool IraPartCmp(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2){
     if(Obj1.Base!=Obj2.Base)
         return Obj1.Base<Obj2.Base;
     return Obj1.Power<Obj2.Power;
+}
+inline bool operator==(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2){
+    return Obj1.Coef==Obj2.Coef && Obj1.Base==Obj2.Base && Obj1.Power==Obj2.Power;
+}
+inline bool operator!=(const IraSingleTerm& Obj1,const IraSingleTerm& Obj2){
+    return !(Obj1==Obj2);
+}
+inline IraSingleTerm operator-(const IraSingleTerm& Obj){
+    return Obj.Opposite();
 }
 inline std::ostream& operator<<(std::ostream& output,const IraSingleTerm& IST){
     if(!IST.hasIraPart()) return output<<IST.Coef;
