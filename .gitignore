@@ -1,0 +1,29 @@
+# Build outputs
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+
+# Debug/build directories
+build/
+debug/
+release/
+x64/
+x86/
+
+# Editor and OS files
+.vscode/ipch/
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
