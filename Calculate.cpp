@@ -3,7 +3,7 @@
 #include<iomanip>
 #include<sstream>
 #include<cmath>
-#include"FracTermsList.h"
+#include"Constant/FracTermsList.h"
 
 int FailedTests=0;
 
@@ -112,6 +112,11 @@ int main(){
     ExpectText("unary minus Termlist",ToString(-onePlusSqrt2),"-1-\\sqrt{2}");
     ExpectText("zero FracTermsList",ToString(FracTermsList(Termlist(0),onePlusSqrt2)),"0");
     ExpectText("rational coef reduction",ToString(FracTermsList(Termlist(2)+Termlist(IraSingleTerm(FracNum(2),FracNum(2),FracNum(1,2))),Termlist(4))),"\\frac{1}{2}+\\frac{1}{2}\\sqrt{2}");
+    ExpectText("FracNumGcd integer",ToString(FracNumGcd(FracNum(6),FracNum(9))),"3");
+    ExpectText("FracNumGcd fraction",ToString(FracNumGcd(FracNum(1,2),FracNum(1,3))),"\\frac{1}{6}");
+    ExpectText("FracNumGcd mixed fraction",ToString(FracNumGcd(FracNum(3,4),FracNum(5,6))),"\\frac{1}{12}");
+    ExpectText("FracNumGcd negative",ToString(FracNumGcd(FracNum(-6,5),FracNum(9,10))),"\\frac{3}{10}");
+    ExpectText("rational coef reduction 2",ToString(FracTermsList(Termlist(IraSingleTerm(FracNum(3,4)))+Termlist(IraSingleTerm(FracNum(9,4),FracNum(2),FracNum(1,2))),Termlist(FracNum(3,2)))),"\\frac{1}{2}+\\frac{3}{2}\\sqrt{2}");
     ExpectTrue("FracTermsList equality",(onePlusSqrt2/oneMinusSqrt2)==FracTermsList(Termlist(-3)-b));
     ExpectTrue("FracTermsList cross equality",FracTermsList(Termlist(1),Termlist(2))==FracTermsList(Termlist(2),Termlist(4)));
     ExpectTrue("FracTermsList isOne",FracTermsList(onePlusSqrt2,onePlusSqrt2).isOne());

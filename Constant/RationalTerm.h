@@ -20,6 +20,7 @@ class FracNum{
     friend bool operator>=(const FracNum &PlusA,const FracNum &PlusB);
     friend bool operator!=(const FracNum &PlusA,const FracNum &PlusB);
     friend std::ostream& operator<<(std::ostream& output,const FracNum &OutFrac);
+    friend FracNum FracNumGcd(const FracNum& Obj1,const FracNum& Obj2);
     friend double getDoubleStyle(const FracNum &Obj);
     public:
     double DoubleStyle() const{
@@ -120,4 +121,7 @@ inline double getDoubleStyle(const FracNum &Obj){
 }
 inline FracNum operator-(const FracNum &Obj){
     return FracNum(-Obj.sign*Obj.above,Obj.down);
+}
+inline FracNum FracNumGcd(const FracNum& Obj1,const FracNum& Obj2){
+    return FracNum(std::gcd(Obj1.above,Obj2.above),std::lcm(Obj1.down,Obj2.down));
 }

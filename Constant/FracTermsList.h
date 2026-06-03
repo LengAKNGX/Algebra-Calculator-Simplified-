@@ -33,12 +33,6 @@ class FracTermsList{
         return AboveTerms.DoubleStyle()/DownTerms.DoubleStyle();
     }
     private:
-    FracNum CommonRationalFactor(const FracNum& A,const FracNum& B){
-        long long commonDown=std::lcm(A.getDown(),B.getDown());
-        long long aboveA=A.getAbove()*(commonDown/A.getDown());
-        long long aboveB=B.getAbove()*(commonDown/B.getDown());
-        return FracNum(std::gcd(aboveA,aboveB),commonDown);
-    }
     void ReduceSingleTermDown(){
         if(DownTerms.termNum!=1)
             return;
@@ -52,7 +46,7 @@ class FracTermsList{
         FracNum downCoef=DownTerms.CommonRationalCoef();
         if(aboveCoef.isZero() || downCoef.isZero())
             return;
-        FracNum commonCoef=CommonRationalFactor(aboveCoef,downCoef);
+        FracNum commonCoef=FracNumGcd(aboveCoef,downCoef);
         if(commonCoef.isOne())
             return;
         AboveTerms.DivideCoef(commonCoef);
